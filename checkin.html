@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เช็คอินรายวัน</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    .progress-box {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+    }
+
+    .day {
+        width: 12%;
+        text-align: center;
+        padding: 10px 0;
+        border-radius: 10px;
+        background: #222;
+        border: 1px solid #d4a83f;
+        color: #ffd77c;
+        font-size: 14px;
+    }
+
+    .day.active {
+        background: #d4a83f;
+        color: #000;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2 class="title">เช็คอินรายวัน</h2>
+
+    <p style="text-align:center">
+        เช็คอินทุกวันเพื่อรับ <b>2 แต้ม</b>  
+        และรับ <b>รางวัลพิเศษ</b> เมื่อเช็คอินครบ 7 วัน
+    </p>
+
+    <!-- แสดง progress 7 วัน -->
+    <div class="progress-box" id="progressBox"></div>
+
+    <button id="btnCheckin" class="btn-gold" onclick="doCheckin()">
+        รับแต้มวันนี้
+    </button>
+
+    <button id="btnReward" class="btn-menu" style="display:none;" onclick="claimBonus()">
+        🎁 รับรางวัลพิเศษ (คูปองเครดิตฟรี 10 บาท)
+    </button>
+
+    <button class="btn-menu" onclick="goBack()">กลับหน้าหลัก</button>
+
+    <div id="msg"></div>
+
+</div>
+
+<script src="app.js"></script>
+
+<script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    if(!user){ window.location.href = "index.html"; }
+
+    // แสดง progress
+    function renderProgress(streak){
+        let box = "";
+        for(let i=1; i<=7; i++){
+            box += `<div class="day ${i <= streak ? 'active':''}">วัน ${i}</div>`;
+        }
+        document.getElementById("progressBox").innerHTML = box;
+    }
+
+    // โหลดข้อมูล user ปัจจุบัน
+    renderProgress(user.streak);
+
+    if(user.streak >= 7){
+        document.getElementById("btnReward").style.display = "block";
+        document.getElementById("btnCheckin").style.display = "none";
+    }
+
+    // เช็คอิน
+    async function doCheckin(){
+        const msgEl = document.getElementById("msg");
+
+        try{
+            const res = await fetch(`${API_URL}?action=checkin&phone=${user.phone}`);
+            const text = await res.text();
+
+            if(text === "ok"){
+                msgEl.innerText = "เช็คอินสำเร็จ +2 แต้มแล้วค่ะ!";
+                user.streak++;
+                user.points += 2;
+                localStorage.setItem("user", JSON.stringify(user));
+                renderProgress(user.streak);
+            }
+
+            else if(text === "reward"){
+                msgEl.innerText = "ครบ 7 วันแล้ว! 🎉 สามารถกดรับรางวัลพิเศษได้เลยค่ะ";
+                user.streak = 7;
+                localStorage.setItem("user", JSON.stringify(user));
+                document.getElementById("btnReward").style.display = "block";
+            }
+
+        } catch(e){
+            msgEl.innerText = "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้งค่ะ";
+        }
+    }
+
+    // รับรางวัลพิเศษ
+    function claimBonus(){
+        alert("🎁 ระบบแจ้งแอดมินใน Telegram แล้วค่ะ!\nรอรับคูปองเครดิตฟรี 10 บาทได้เลย");
+    }
+
+    function goBack(){
+        window.location.href = "dashboard.html";
+    }
+</script>
+
+</body>
+</html>

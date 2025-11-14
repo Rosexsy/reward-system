@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>เข้าสู่ระบบ | กิจกรรมสะสมแต้ม</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<div class="container">
+    <h2 class="title">เข้าสู่ระบบ</h2>
+
+    <div class="input-group">
+        <label>เบอร์โทร</label>
+        <input type="text" id="phone" placeholder="กรอกเบอร์โทรของคุณ" maxlength="10">
+    </div>
+
+    <button class="btn-gold" onclick="login()">เข้าสู่ระบบ</button>
+
+    <p class="link">
+        ยังไม่มีบัญชี? 
+        <a href="register.html">ลงทะเบียน</a>
+    </p>
+
+    <div id="msg"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

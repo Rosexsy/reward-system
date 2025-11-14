@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>วงล้อเสี่ยงโชค</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+    .wheel-box {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .wheel {
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        border: 6px solid #d4a83f;
+        margin: auto;
+        background: conic-gradient(
+            #222 0deg 60deg,
+            #333 60deg 120deg,
+            #444 120deg 180deg,
+            #555 180deg 240deg,
+            #666 240deg 300deg,
+            #777 300deg 360deg
+        );
+        position: relative;
+        transition: transform 3s ease-out;
+    }
+
+    .pointer {
+        width: 0;
+        height: 0;
+        border-left: 18px solid transparent;
+        border-right: 18px solid transparent;
+        border-bottom: 28px solid #ffd77c;
+        margin: 0 auto;
+        margin-top: 20px;
+    }
+
+    .btn-spin {
+        width: 100%;
+        padding: 14px;
+        margin-top: 25px;
+        background: linear-gradient(90deg, #d4a83f, #ffd77c);
+        border: none;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #000;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2 class="title">🎡 วงล้อเสี่ยงโชค</h2>
+
+    <p style="text-align:center;">
+        หมุนได้วันละ <b>3 ครั้ง</b> ค่ะ
+    </p>
+
+    <div class="pointer"></div>
+
+    <div class="wheel-box">
+        <div id="theWheel" class="wheel"></div>
+    </div>
+
+    <button class="btn-spin" id="btnSpin" onclick="spinWheel()">หมุนเลย!</button>
+
+    <button class="btn-menu" onclick="goBack()">กลับหน้าหลัก</button>
+
+    <div id="msg" style="text-align:center; margin-top:15px;"></div>
+
+</div>
+
+<script src="app.js"></script>
+
+<script>
+    let rotating = false;
+    const user = JSON.parse(localStorage.getItem("user"));
+    if(!user){ window.location.href = "index.html"; }
+
+    async function spinWheel(){
+        const msgEl = document.getElementById("msg");
+        if(rotating) return;
+
+        rotating = true;
+        msgEl.innerText = "กำลังหมุน...";
+
+        // เรียก API เช็คว่าใช้ได้ไหม / ได้กี่แต้ม
+        const res = await fetch(`${API_URL}?action=wheel&phone=${user.phone}`);
+        const result = await res.text();
+
+        if(result === "limit"){
+            msgEl.innerText = "วันนี้หมุนครบ 3 ครั้งแล้วค่ะ ❤️";
+            rotating = false;
+            return;
+        }
+
+        // หมุนวงล้อแบบสุ่ม 360–1080 องศา
+        const deg = Math.floor(Math.random() * 720) + 360;
+        document.getElementById("theWheel").style.transform = `rotate(${deg}deg)`;
+
+        // ให้หมุน 3 วินาที
+        setTimeout(()=>{
+            rotating = false;
+
+            const reward = Number(result);
+
+            if(reward === 0){
+                msgEl.innerHTML = "ไม่ได้รางวัลค่ะ 🙈 ลองใหม่อีกครั้ง!";
+            }
+            else {
+                msgEl.innerHTML = `🎉 ได้รับ <b>${reward} แต้ม</b> แล้วค่ะ!`;
+
+                // อัปเดตแต้มใน localStorage
+                user.points += reward;
+                user.wheelUsed += 1;
+                localStorage.setItem("user", JSON.stringify(user));
+            }
+
+        }, 3000);
+    }
+
+    function goBack(){
+        window.location.href = "dashboard.html";
+    }
+</script>
+
+</body>
+</html>

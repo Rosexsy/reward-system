@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ลงทะเบียนสมาชิก</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+    <h2 class="title">ลงทะเบียนสมาชิก</h2>
+
+    <div class="input-group">
+        <label>ชื่อ - นามสกุล</label>
+        <input type="text" id="fullname" placeholder="กรอกชื่อ - นามสกุล">
+    </div>
+
+    <div class="input-group">
+        <label>เบอร์โทร</label>
+        <input type="text" id="phone" placeholder="กรอกเบอร์โทร" maxlength="10">
+    </div>
+
+    <button class="btn-gold" onclick="registerUser()">ลงทะเบียน</button>
+
+    <p class="link">
+        มีบัญชีอยู่แล้ว? <a href="index.html">เข้าสู่ระบบ</a>
+    </p>
+
+    <div id="msg"></div>
+</div>
+
+<script src="app.js"></script>
+
+<script>
+    // ถ้ามาจากหน้า login พร้อมเบอร์ ให้ใส่ให้อัตโนมัติ
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("phone")) {
+        document.getElementById("phone").value = params.get("phone");
+    }
+</script>
+
+</body>
+</html>

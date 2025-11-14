@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมกระโดดเก็บเหรียญ</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+    .game-box {
+        width: 100%;
+        height: 220px;
+        background: #1a1a1a;
+        border: 1px solid #d4a83f;
+        border-radius: 12px;
+        margin: 15px auto;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .player {
+        width: 35px;
+        height: 35px;
+        background: #ffd77c;
+        border-radius: 50%;
+        position: absolute;
+        bottom: 10px;
+        left: 20px;
+        transition: bottom 0.2s;
+    }
+
+    .coin {
+        width: 22px;
+        height: 22px;
+        background: #ffde6b;
+        border-radius: 50%;
+        position: absolute;
+        bottom: 10px;
+        right: -50px;
+    }
+
+    .btn-jump {
+        width: 100%;
+        padding: 14px;
+        margin-top: 20px;
+        background: linear-gradient(90deg, #d4a83f, #ffd77c);
+        border: none;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #000;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2 class="title">🕹️ กระโดดเก็บเหรียญ</h2>
+
+    <p style="text-align:center;">เก็บครบ 100 เหรียญ = +1 แต้ม</p>
+
+    <div class="game-box" id="gameBox">
+        <div class="player" id="player"></div>
+        <div class="coin" id="coin"></div>
+    </div>
+
+    <h3 style="text-align:center; margin-top:10px;">
+        เหรียญที่เก็บได้: <span id="coinCount">0</span>
+    </h3>
+
+    <button class="btn-jump" onclick="jump()">กระโดด</button>
+
+    <button class="btn-menu" onclick="goBack()">กลับหน้าหลัก</button>
+
+</div>
+
+<script src="app.js"></script>
+
+<script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    if(!user){ window.location.href = "index.html"; }
+
+    let coinCount = 0;
+    const player = document.getElementById("player");
+    const coin = document.getElementById("coin");
+
+    // กระโดด
+    function jump(){
+        player.style.bottom = "90px";
+        setTimeout(()=> player.style.bottom = "10px", 300);
+    }
+
+    // การเคลื่อนที่ของเหรียญ
+    setInterval(()=>{
+        let pos = parseInt(window.getComputedStyle(coin).right);
+        coin.style.right = (pos + 5) + "px";
+
+        // รีเซ็ตเหรียญเมื่อพ้นหน้าจอ
+        if(pos > 350){
+            coin.style.right = "-50px";
+        }
+
+        // ตรวจจับการชนเหรียญ
+        detectHit();
+
+    }, 20);
+
+    function detectHit(){
+        const pBottom = parseInt(window.getComputedStyle(player).bottom);
+        const cRight = parseInt(window.getComputedStyle(coin).right);
+        const cBottom = parseInt(window.getComputedStyle(coin).bottom);
+
+        if(cRight > 260 && cRight < 300 && pBottom > 30){
+            // เก็บเหรียญ
+            coinCount++;
+            document.getElementById("coinCount").innerText = coinCount;
+
+            // ย้ายเหรียญออกไปแล้วเริ่มใหม่
+            coin.style.right = "-50px";
+
+            if(coinCount >= 100){
+                sendCoins();
+                coinCount = 0;
+                document.getElementById("coinCount").innerText = "0";
+            }
+        }
+    }
+
+    // ส่งคะแนนไป Google Script API
+    async function sendCoins(){
+        await fetch(`${API_URL}?action=coins&phone=${user.phone}&coins=100`);
+
+        // อัปเดตแต้มใน localStorage
+        user.points += 1;
+        localStorage.setItem("user", JSON.stringify(user));
+
+        alert("🎉 เก็บครบ 100 เหรียญ! ได้รับ +1 แต้มแล้วค่ะ");
+    }
+
+    function goBack(){
+        window.location.href = "dashboard.html";
+    }
+</script>
+
+</body>
+</html>
